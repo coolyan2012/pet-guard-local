@@ -1,0 +1,23 @@
+# Paste into a Home Assistant dashboard as a manual card.
+# Entity ids come from the MQTT discovery object_id values.
+# If your Home Assistant ignores object_id, use the names it generated
+# (binary_sensor.pet_present, sensor.last_meal, sensor.meals_today,
+# sensor.minutes_eating_today) instead.
+type: vertical-stack
+title: Pet Guard
+cards:
+  - type: entities
+    title: Today
+    entities:
+      - entity: binary_sensor.pet_guard_pet_present
+        name: Pet present
+      - entity: sensor.pet_guard_last_meal
+        name: Last meal
+      - entity: sensor.pet_guard_meals_today
+        name: Meals today
+      - entity: sensor.pet_guard_minutes_eating_today
+        name: Minutes eating today
+  - type: markdown
+    content: >
+      Meals are counted when a pet stays in a bowl zone. The no-go alert is
+      an MQTT event on `petguard/event`, not a separate sensor.

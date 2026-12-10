@@ -1,0 +1,37 @@
+# Mock camera plus a local Mosquitto. No webcam and no model file required.
+#
+#   docker compose up --build
+#
+# Home Assistant should use the MQTT integration against this host, port 1883.
+# The demo broker allows anonymous clients. Put a password on it before the
+# port is reachable from outside your machine.
+#
+# Real webcam (after scripts/download_model.py):
+#   devices:
+#     - /dev/video0:/dev/video0
+#   volumes:
+#     - ./config.example.yaml:/app/config.example.yaml:ro
+#     - ./models:/app/models:ro
+#   command: ["--config", "config.example.yaml"]
+
+name: pet-guard-local
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./deploy/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  petguard:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    environment:
+      PETGUARD_MQTT_HOST: mosquitto
+    volumes:
+      - ./data:/app/data
+    command: ["--config", "config.mock.yaml", "--mock"]

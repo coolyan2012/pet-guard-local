@@ -1,0 +1,82 @@
+# Copy to config.yaml and move the polygons over your own frame.
+# Coordinates are fractions of the image (origin at the top-left).
+# If any coordinate in a polygon is greater than 1, that polygon is pixels.
+
+source:
+  kind: webcam # webcam | rtsp | file | mock
+  path: "0" # webcam index, rtsp://user:pass@host/stream, or a video path
+  loop: false
+  width: 0
+  height: 0
+  fps: 0
+  pace: true
+
+detector:
+  backend: onnx # onnx | rknn | mock
+  model_path: models/yolo11n.onnx
+  input_size: 640
+  confidence: 0.35
+  iou: 0.45
+  threads: 2
+  classes:
+    cat: 15 # COCO
+    dog: 16
+
+zones:
+  - name: food_bowl
+    kind: bowl
+    # A walk-by shorter than this is not a meal. Raise it if you get extras.
+    eating_seconds: 8
+    polygon:
+      - [0.35, 0.70]
+      - [0.55, 0.70]
+      - [0.55, 0.92]
+      - [0.35, 0.92]
+  - name: water_bowl
+    kind: bowl
+    eating_seconds: 8
+    polygon:
+      - [0.60, 0.72]
+      - [0.78, 0.72]
+      - [0.78, 0.93]
+      - [0.60, 0.93]
+  - name: sofa
+    kind: no_go
+    polygon:
+      - [0.05, 0.12]
+      - [0.42, 0.12]
+      - [0.42, 0.48]
+      - [0.05, 0.48]
+
+events:
+  no_pet_hours: 8 # 0 disables the absence alert
+  absence_grace_seconds: 1.0
+  anchor: bottom_center # bottom_center uses the feet; center uses the box middle
+  timezone: UTC # or "local", or a name such as America/Los_Angeles
+
+mqtt:
+  enabled: true
+  required: false # false: keep logging locally if the broker is down
+  host: 127.0.0.1
+  port: 1883
+  username: ""
+  password: "" # prefer PETGUARD_MQTT_PASSWORD in the environment
+  topic_prefix: petguard
+  discovery_prefix: homeassistant
+  client_id: pet-guard-local
+  device_name: Pet Guard
+  publish_seconds: 1
+
+output:
+  jsonl_path: data/events.jsonl
+  snapshot: true
+  snapshot_dir: data/snapshots
+  max_snapshots: 200
+  snapshot_events:
+    - eating_session
+    - no_go_zone_alert
+    - no_pet_seen_for_X_hours
+
+runtime:
+  # Cap on live cameras. This is a limit, not a measured frame rate.
+  max_fps: 5

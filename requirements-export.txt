@@ -1,0 +1,4 @@
+-r requirements.txt
+ultralytics>=8.3.0
+# ultralytics uses this while simplifying the ONNX graph
+onnxslim>=0.1.82

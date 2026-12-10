@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pet-guard-local"
+description = "Your pet camera, 100% local. No subscription, no cloud."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Yan", email = "coolyan2012@gmail.com" }]
+keywords = ["home-assistant", "mqtt", "onnx", "pets", "privacy", "yolo"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Home Automation",
+]
+dynamic = ["version"]
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+    "onnxruntime>=1.16",
+    "paho-mqtt>=2.1",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "onnx>=1.15"]
+export = ["ultralytics>=8.3.0"]
+
+[project.scripts]
+pet-guard = "pet_guard.cli:main"
+
+[project.urls]
+Homepage = "https://coolyan2012.github.io"
+
+[tool.setuptools.dynamic]
+version = { attr = "pet_guard.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

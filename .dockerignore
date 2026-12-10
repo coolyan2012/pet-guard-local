@@ -1,0 +1,17 @@
+.git
+.venv
+venv
+__pycache__
+**/__pycache__
+.pytest_cache
+.mypy_cache
+data
+models/*.onnx
+models/*.pt
+models/*.rknn
+*.mp4
+*.avi
+dist
+*.egg-info
+tests
+.github

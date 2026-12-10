@@ -1,0 +1,80 @@
+# Built-in animation: an orange circle visits the food bowl, then the sofa.
+# The path is defined in src/pet_guard/scene.py. Tests lock the two together.
+# Use this file with: python -m pet_guard --config config.mock.yaml --mock
+
+source:
+  kind: mock
+  path: ""
+  loop: true
+  width: 640
+  height: 480
+  fps: 10
+  pace: true
+
+detector:
+  backend: mock
+  model_path: models/yolo11n.onnx
+  input_size: 640
+  confidence: 0.35
+  iou: 0.45
+  threads: 2
+  classes:
+    cat: 15
+    dog: 16
+
+zones:
+  - name: food_bowl
+    kind: bowl
+    eating_seconds: 3
+    polygon:
+      - [0.35, 0.70]
+      - [0.55, 0.70]
+      - [0.55, 0.92]
+      - [0.35, 0.92]
+  - name: water_bowl
+    kind: bowl
+    eating_seconds: 3
+    polygon:
+      - [0.60, 0.72]
+      - [0.78, 0.72]
+      - [0.78, 0.93]
+      - [0.60, 0.93]
+  - name: sofa
+    kind: no_go
+    polygon:
+      - [0.05, 0.12]
+      - [0.42, 0.12]
+      - [0.42, 0.48]
+      - [0.05, 0.48]
+
+events:
+  no_pet_hours: 8
+  absence_grace_seconds: 0.4
+  anchor: bottom_center
+  timezone: UTC
+
+mqtt:
+  enabled: true
+  required: false
+  host: 127.0.0.1
+  port: 1883
+  username: ""
+  password: ""
+  topic_prefix: petguard
+  discovery_prefix: homeassistant
+  client_id: pet-guard-local
+  device_name: Pet Guard
+  publish_seconds: 1
+
+output:
+  jsonl_path: data/events.jsonl
+  snapshot: true
+  snapshot_dir: data/snapshots
+  max_snapshots: 200
+  snapshot_events:
+    - eating_session
+    - no_go_zone_alert
+    - no_pet_seen_for_X_hours
+
+runtime:
+  max_fps: 10
